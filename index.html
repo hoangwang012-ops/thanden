@@ -485,6 +485,106 @@ justify-content: flex-start; /* Đẩy toàn bộ khối lên phía trên thay v
     text-align: center;
     box-shadow: 0 0 40px rgba(255, 215, 0, 0.4);
   }
+
+  /* Bảng hiển thị Kho Báu / Lâu Đài / Phò Mã & Công Chúa */
+  .reward-shelf {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.14), rgba(142, 68, 173, 0.2));
+    border: 1.5px solid rgba(255, 215, 0, 0.45);
+    border-radius: 16px;
+    padding: 8px 12px;
+    min-height: 54px;
+    transition: all 0.35s ease;
+  }
+  .reward-shelf.empty {
+    display: none;
+  }
+  .reward-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(11, 7, 36, 0.72);
+    border: 1px solid rgba(255, 215, 0, 0.55);
+    border-radius: 14px;
+    padding: 4px 10px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffeaa7;
+    box-shadow: 0 3px 12px rgba(255, 215, 0, 0.25);
+    animation: popReward 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .reward-item.royal-wedding {
+    background: linear-gradient(135deg, rgba(255, 78, 205, 0.28), rgba(255, 215, 0, 0.32));
+    border: 2px solid #ffd700;
+    color: #fff;
+    padding: 6px 14px;
+    box-shadow: 0 0 22px rgba(255, 215, 0, 0.65);
+  }
+  @keyframes popReward {
+    0% { transform: scale(0.2) rotate(-10deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  /* Thanh nút Test mốc điểm */
+  .test-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .btn-test {
+    background: linear-gradient(135deg, rgba(0,0,0), rgba(0,0,0));
+    border: 1px solid #000000;
+    color: #000000;
+    padding: 4px 9px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+  .btn-test:hover {
+    background: rgba(0,0,0);
+    transform: translateY(-1px);
+  }
+
+  /* Overlay chúc mừng mốc lớn (100đ, 500đ, 1000đ) */
+  #milestoneBanner {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(45, 18, 95, 0.92), rgba(8, 4, 24, 0.96));
+    z-index: 180;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    animation: fadeInBanner 0.35s ease;
+  }
+  @keyframes fadeInBanner {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .milestone-card {
+    background: linear-gradient(165deg, rgba(38, 19, 98, 0.96), rgba(16, 9, 48, 0.98));
+    border: 2.5px solid #ffd700;
+    border-radius: 26px;
+    padding: 22px 26px;
+    max-width: 520px;
+    width: 100%;
+    box-shadow: 0 0 50px rgba(255, 215, 0, 0.55);
+  }
+  .milestone-art {
+    margin: 10px auto 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    filter: drop-shadow(0 0 18px rgba(255, 215, 0, 0.6));
+  }
+
   @media (max-width: 600px) {
     .genie-stage {
       flex-direction: column;
@@ -556,6 +656,11 @@ justify-content: flex-start; /* Đẩy toàn bộ khối lên phía trên thay v
     <span class="badge timer">⏳ <span id="timerVal">♾️</span></span>
   </div>
   <div class="hud-group">
+    <div class="test-bar" title="Nút kiểm tra nhanh hiệu ứng đạt mốc điểm">
+      <button class="btn-test" onclick="testMilestone(100)"></button>
+      <button class="btn-test" onclick="testMilestone(500)"></button>
+      <button class="btn-test" onclick="testMilestone(1000)"></button>
+    </div>
     <button class="btn-small" id="bgmBtn" onclick="toggleMusic()">🎵 Nhạc: BẬT</button>
     <button class="btn-small btn-exit" onclick="exitGame()">🚪 Thoát</button>
   </div>
@@ -593,6 +698,9 @@ justify-content: flex-start; /* Đẩy toàn bộ khối lên phía trên thay v
     </div>
   </section>
 
+  <!-- Khu vực trưng bày phần thưởng tích lũy: Mâm Châu Báu (mỗi 100đ), Tòa Lâu Đài (500đ), Phò Mã & Công Chúa (1000đ) -->
+  <section class="reward-shelf empty" id="rewardShelf"></section>
+
   <!-- Thanh 3 Điều Ước Trợ Giúp -->
   <section class="wishes-bar">
     <button class="wish-btn" id="wish5050" onclick="useWish('5050')">
@@ -623,6 +731,16 @@ justify-content: flex-start; /* Đẩy toàn bộ khối lên phía trên thay v
     <div class="feedback-box" id="feedbackBox"></div>
   </section>
 </main>
+
+<!-- Màn hình chúc mừng đạt mốc 100 / 500 / 1000 điểm -->
+<div id="milestoneBanner">
+  <div class="milestone-card">
+    <h2 id="milestoneTitle" style="color:#ffd700; margin:0 0 8px; font-size:clamp(22px,4.5vw,30px);">🏆 CHÚC MỪNG!</h2>
+    <div class="milestone-art" id="milestoneArt"></div>
+    <p id="milestoneDesc" style="font-size:18px; line-height:1.5; color:#f5f6fa; margin:0 0 16px;"></p>
+    <button class="btn-start" style="font-size:17px; padding:10px 26px;" onclick="closeMilestoneBanner()">✨ TIẾP TỤC HÀNH TRÌNH ✨</button>
+  </div>
+</div>
 
 <!-- Modal Thông Báo -->
 <div id="modalOverlay">
@@ -734,7 +852,144 @@ let state = {
   musicOn: true,
   audioCtx: null,
   bgmInterval: null,
-  answered: false
+  answered: false,
+  treasureCount: 0,
+  hasCastle: false,
+  isRoyalPrince: false,
+  pendingNextAfterBanner: false
+};
+
+// Đồ họa SVG Mâm Châu Báu (100đ), Tòa Lâu Đài (500đ), Phò Mã & Công Chúa (1000đ)
+const REWARD_SVGS = {
+  treasure: `<svg width="160" height="120" viewBox="0 0 180 130">
+    <defs>
+      <linearGradient id="goldTray" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#b8860b"/>
+        <stop offset="50%" stop-color="#fff176"/>
+        <stop offset="100%" stop-color="#d4af37"/>
+      </linearGradient>
+      <radialGradient id="coinGrad" cx="40%" cy="35%" r="60%">
+        <stop offset="0%" stop-color="#fff9c4"/>
+        <stop offset="60%" stop-color="#ffd700"/>
+        <stop offset="100%" stop-color="#c79100"/>
+      </radialGradient>
+    </defs>
+    <!-- Ánh hào quang -->
+    <ellipse cx="90" cy="70" rx="75" ry="42" fill="#ffd700" opacity="0.18"/>
+    <!-- Núi vàng & châu báu -->
+    <path d="M35 88 Q90 32 145 88 Z" fill="url(#coinGrad)"/>
+    <circle cx="65" cy="76" r="10" fill="url(#coinGrad)" stroke="#b8860b" stroke-width="1.5"/>
+    <circle cx="90" cy="68" r="12" fill="url(#coinGrad)" stroke="#b8860b" stroke-width="1.5"/>
+    <circle cx="115" cy="76" r="10" fill="url(#coinGrad)" stroke="#b8860b" stroke-width="1.5"/>
+    <circle cx="78" cy="83" r="9" fill="url(#coinGrad)" stroke="#b8860b" stroke-width="1.5"/>
+    <circle cx="102" cy="83" r="9" fill="url(#coinGrad)" stroke="#b8860b" stroke-width="1.5"/>
+    <!-- Đá quý hồng ngọc, lam ngọc, lục bảo -->
+    <polygon points="90,44 98,53 90,62 82,53" fill="#ff1744" stroke="#fff" stroke-width="1.2"/>
+    <polygon points="68,58 75,65 68,72 61,65" fill="#00e5ff" stroke="#fff" stroke-width="1.2"/>
+    <polygon points="112,58 119,65 112,72 105,65" fill="#00e676" stroke="#fff" stroke-width="1.2"/>
+    <!-- Chuỗi ngọc trai rủ xuống mép mâm -->
+    <path d="M48 92 Q68 106 88 94 Q112 106 132 92" fill="none" stroke="#fff8e1" stroke-width="3.5" stroke-dasharray="1,5" stroke-linecap="round"/>
+    <!-- Mâm vàng chạm khắc -->
+    <path d="M18 88 L162 88 L146 105 L34 105 Z" fill="url(#goldTray)" stroke="#8d6e00" stroke-width="2"/>
+    <ellipse cx="90" cy="88" rx="72" ry="6" fill="#fff59d"/>
+    <!-- Sao lấp lánh -->
+    <text x="26" y="48" font-size="16">✨</text>
+    <text x="138" y="45" font-size="16">✨</text>
+    <text x="84" y="34" font-size="15">💎</text>
+  </svg>`,
+
+  castle: `<svg width="190" height="145" viewBox="0 0 220 165">
+    <defs>
+      <linearGradient id="castleWall" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#fff8e7"/>
+        <stop offset="100%" stop-color="#f3d59b"/>
+      </linearGradient>
+      <linearGradient id="roofGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ff4ecd"/>
+        <stop offset="100%" stop-color="#6c5ce7"/>
+      </linearGradient>
+    </defs>
+    <!-- Hào quang hoàng gia -->
+    <circle cx="110" cy="85" r="72" fill="#ffd700" opacity="0.16"/>
+    <!-- Tháp trái & phải -->
+    <rect x="34" y="68" width="28" height="74" fill="url(#castleWall)" stroke="#c79100" stroke-width="1.8"/>
+    <polygon points="30,68 48,36 66,68" fill="url(#roofGrad)"/>
+    <line x1="48" y1="36" x2="48" y2="24" stroke="#ffd700" stroke-width="2"/>
+    <polygon points="48,24 60,28 48,32" fill="#ff4757"/>
+
+    <rect x="158" y="68" width="28" height="74" fill="url(#castleWall)" stroke="#c79100" stroke-width="1.8"/>
+    <polygon points="154,68 172,36 190,68" fill="url(#roofGrad)"/>
+    <line x1="172" y1="36" x2="172" y2="24" stroke="#ffd700" stroke-width="2"/>
+    <polygon points="172,24 184,28 172,32" fill="#ff4757"/>
+
+    <!-- Tường thành chính -->
+    <rect x="62" y="84" width="96" height="58" fill="url(#castleWall)" stroke="#c79100" stroke-width="1.8"/>
+    <!-- Tháp trung tâm cao vút -->
+    <rect x="92" y="48" width="36" height="44" fill="url(#castleWall)" stroke="#c79100" stroke-width="1.8"/>
+    <polygon points="88,48 110,14 132,48" fill="url(#roofGrad)"/>
+    <line x1="110" y1="14" x2="110" y2="4" stroke="#ffd700" stroke-width="2.5"/>
+    <polygon points="110,4 125,9 110,14" fill="#ffd700"/>
+
+    <!-- Cổng vòm hoàng kim -->
+    <path d="M96 142 L96 112 A14 14 0 0 1 124 112 L124 142 Z" fill="#5d2e0c" stroke="#ffd700" stroke-width="2.5"/>
+    <!-- Cửa sổ phát sáng -->
+    <rect x="44" y="82" width="8" height="14" rx="4" fill="#ffd700"/>
+    <rect x="168" y="82" width="8" height="14" rx="4" fill="#ffd700"/>
+    <rect x="106" y="60" width="8" height="14" rx="4" fill="#00f2fe"/>
+    <rect x="74" y="100" width="9" height="14" rx="4" fill="#ffd700"/>
+    <rect x="137" y="100" width="9" height="14" rx="4" fill="#ffd700"/>
+    <!-- Thảm đỏ dẫn vào lâu đài -->
+    <polygon points="98,142 122,142 134,158 86,158" fill="#e84393"/>
+  </svg>`,
+
+  royalCouple: `<svg width="210" height="150" viewBox="0 0 240 165">
+    <defs>
+      <radialGradient id="loveGlow" cx="50%" cy="50%" r="55%">
+        <stop offset="0%" stop-color="#ff4ecd" stop-opacity="0.4"/>
+        <stop offset="100%" stop-color="#ffd700" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <circle cx="120" cy="82" r="78" fill="url(#loveGlow)"/>
+    <!-- Trái tim & Vương miện trên cao -->
+    <text x="106" y="30" font-size="24">👑</text>
+    <text x="64" y="42" font-size="18">💖</text>
+    <text x="158" y="42" font-size="18">💖</text>
+
+    <!-- PHÒ MÃ (Bên trái) -->
+    <!-- Áo choàng hoàng gia -->
+    <path d="M54 96 L98 96 L104 148 L48 148 Z" fill="#0984e3" stroke="#ffd700" stroke-width="2"/>
+    <line x1="76" y1="96" x2="76" y2="148" stroke="#ffd700" stroke-width="3"/>
+    <!-- Đầu & Mũ Turban Hoàng Tử -->
+    <circle cx="76" cy="74" r="17" fill="#ffeaa7"/>
+    <path d="M58 68 Q76 46 94 68 Q76 62 58 68 Z" fill="#ffd700" stroke="#e17055" stroke-width="1.5"/>
+    <circle cx="76" cy="57" r="4.5" fill="#ff1744"/>
+    <!-- Mắt & nụ cười Phò Mã -->
+    <circle cx="70" cy="73" r="2.2" fill="#2d3436"/>
+    <circle cx="82" cy="73" r="2.2" fill="#2d3436"/>
+    <path d="M71 81 Q76 86 81 81" stroke="#d63031" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+
+    <!-- CÔNG CHÚA (Bên phải) -->
+    <!-- Váy công chúa lộng lẫy -->
+    <path d="M142 96 L186 96 L198 148 L130 148 Z" fill="#ff4ecd" stroke="#ffd700" stroke-width="2"/>
+    <path d="M148 96 L164 114 L180 96" fill="#fff" opacity="0.75"/>
+    <!-- Tóc dài & Đầu Công Chúa -->
+    <path d="M144 74 Q142 96 150 104 L178 104 Q186 96 184 74 Z" fill="#2d3436"/>
+    <circle cx="164" cy="74" r="16.5" fill="#ffeaa7"/>
+    <!-- Vương miện Công Chúa -->
+    <polygon points="152,58 156,47 164,55 172,47 176,58" fill="#ffd700" stroke="#e67e22" stroke-width="1.2"/>
+    <!-- Mắt, má hồng & nụ cười Công Chúa -->
+    <circle cx="158" cy="73" r="2.2" fill="#2d3436"/>
+    <circle cx="170" cy="73" r="2.2" fill="#2d3436"/>
+    <circle cx="154" cy="78" r="2.8" fill="#ff7675" opacity="0.65"/>
+    <circle cx="174" cy="78" r="2.8" fill="#ff7675" opacity="0.65"/>
+    <path d="M159 81 Q164 86 169 81" stroke="#d63031" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+
+    <!-- Hai bàn tay nắm chặt giữa trung tâm -->
+    <path d="M98 112 Q120 120 142 112" stroke="#ffeaa7" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <text x="111" y="110" font-size="18">💐</text>
+    <text x="26" y="135" font-size="18">🌹</text>
+    <text x="198" y="135" font-size="18">🌹</text>
+  </svg>`
 };
 
 // ================= 4. ÂM THANH WEB AUDIO API (NHẠC NỀN & HIỆU ỨNG) =================
@@ -926,6 +1181,12 @@ function startGame() {
   state.streak = 0;
   state.usedIndices = [];
   state.wishes = { '5050': 2, hint: 3, transform: 3 };
+  state.treasureCount = 0;
+  state.hasCastle = false;
+  state.isRoyalPrince = false;
+  state.pendingNextAfterBanner = false;
+  document.getElementById('milestoneBanner').style.display = 'none';
+  renderRewardShelf();
   updateHUD();
   updateWishButtons();
 
@@ -1206,12 +1467,124 @@ function useWish(type) {
   }
 }
 
+function renderRewardShelf() {
+  const shelf = document.getElementById('rewardShelf');
+  if (!shelf) return;
+  const items = [];
+
+  if (state.treasureCount > 0) {
+    for (let i = 1; i <= state.treasureCount; i++) {
+      items.push(`<div class="reward-item" title="Mốc ${i * 100} điểm">🪙 Mâm Châu Báu #${i}</div>`);
+    }
+  }
+  if (state.hasCastle) {
+    items.push(`<div class="reward-item" style="border-color:#00f2fe;" title="Mốc 500 điểm">🏰 Tòa Lâu Đài Hoàng Kim</div>`);
+  }
+  if (state.isRoyalPrince) {
+    items.push(`<div class="reward-item royal-wedding" title="Mốc 1000 điểm">🤴👰 Phò Mã Cưới Công Chúa</div>`);
+  }
+
+  if (items.length === 0) {
+    shelf.className = 'reward-shelf empty';
+    shelf.innerHTML = '';
+  } else {
+    shelf.className = 'reward-shelf';
+    shelf.innerHTML = items.join('');
+  }
+}
+
+function showMilestoneBanner(title, svgHtml, descHtml, voiceText, autoAdvance = true) {
+  state.pendingNextAfterBanner = autoAdvance;
+  document.getElementById('milestoneTitle').innerHTML = title;
+  document.getElementById('milestoneArt').innerHTML = svgHtml;
+  document.getElementById('milestoneDesc').innerHTML = descHtml;
+  document.getElementById('milestoneBanner').style.display = 'flex';
+
+  playVictoryFanfare();
+  triggerFireworks5Sec();
+  if (voiceText) speakText(voiceText, 'vi-VN');
+}
+
+function closeMilestoneBanner() {
+  document.getElementById('milestoneBanner').style.display = 'none';
+  if (state.pendingNextAfterBanner) {
+    state.pendingNextAfterBanner = false;
+    loadNextQuestion();
+  }
+}
+
+function evaluateMilestones(prevScore, newScore, autoAdvance = true) {
+  const prevHundreds = Math.floor(prevScore / 100);
+  const newHundreds = Math.floor(newScore / 100);
+  let triggeredType = null;
+
+  // Cập nhật tích lũy phần thưởng
+  if (newHundreds > state.treasureCount) {
+    state.treasureCount = newHundreds;
+  }
+  if (newScore >= 500) {
+    state.hasCastle = true;
+  }
+  if (newScore >= 1000) {
+    state.isRoyalPrince = true;
+  }
+  renderRewardShelf();
+
+  // Ưu tiên hiển thị lễ vinh danh cao nhất vừa chạm tới
+  if (prevScore < 1000 && newScore >= 1000) {
+    triggeredType = 'royal';
+    const msg = `Chúc mừng chủ nhân đạt ${newScore} điểm! Bạn đã trở thành Phò Mã sánh duyên cùng Công Chúa trong cung điện nguy nga!`;
+    document.getElementById('genieSpeech').innerHTML = `<strong>🤴👰 ĐẠI HỶ 1.000 ĐIỂM!</strong> Chủ nhân đã chính thức trở thành <strong>Phò Mã cưới Công Chúa</strong>!`;
+    showMilestoneBanner(
+      `🤴👰 CHÚC MỪNG PHÒ MÃ (${newScore} ĐIỂM)!`,
+      REWARD_SVGS.royalCouple,
+      `Kỳ tích <strong>${newScore} điểm</strong>! Nhà vua đã gả <strong>Công Chúa</strong> xinh đẹp cho bạn. Phò Mã và Công Chúa sánh bước hạnh phúc bên nhau!`,
+      msg,
+      autoAdvance
+    );
+  } else if (prevScore < 500 && newScore >= 500) {
+    triggeredType = 'castle';
+    const msg = `Chúc mừng chủ nhân đạt ${newScore} điểm! Thần Đèn đã hóa phép hiện ra một Tòa Lâu Đài nguy nga tráng lệ tặng bạn!`;
+    document.getElementById('genieSpeech').innerHTML = `<strong>🏰 KỲ TÍCH 500 ĐIỂM!</strong> Một <strong>Tòa Lâu Đài</strong> lộng lẫy vừa mọc lên dành riêng cho chủ nhân!`;
+    showMilestoneBanner(
+      `🏰 TÒA LÂU ĐÀI XUẤT HIỆN (${newScore} ĐIỂM)!`,
+      REWARD_SVGS.castle,
+      `Chúc mừng chủ nhân chạm mốc <strong>${newScore} điểm</strong>! Thần Đèn ban tặng một <strong>Tòa Lâu Đài Hoàng Kim</strong> nguy nga tráng lệ!`,
+      msg,
+      autoAdvance
+    );
+  } else if (newHundreds > prevHundreds) {
+    triggeredType = 'treasure';
+    const msg = `Chúc mừng chủ nhân đạt ${newScore} điểm! Thần Đèn dâng tặng mâm châu báu thứ ${newHundreds}!`;
+    document.getElementById('genieSpeech').innerHTML = `<strong>🪙 MÂM CHÂU BÁU THỨ ${newHundreds} (${newScore} ĐIỂM)!</strong> Vàng bạc và đá quý lấp lánh chúc mừng bạn!`;
+    showMilestoneBanner(
+      `🪙 MÂM CHÂU BÁU THỨ ${newHundreds} (${newScore} ĐIỂM)!`,
+      REWARD_SVGS.treasure,
+      `Tuyệt vời! Cứ mỗi <strong>100 điểm</strong>, Thần Đèn lại dâng lên một <strong>Mâm Châu Báu</strong> đầy vàng ngọc lấp lánh (Tổng cộng: <strong>${state.treasureCount} mâm</strong>)!`,
+      msg,
+      autoAdvance
+    );
+  }
+
+  return triggeredType;
+}
+
+function testMilestone(targetScore) {
+  initAudio();
+  document.getElementById('startOverlay').style.display = 'none';
+  const prevScore = targetScore - 10;
+  state.score = targetScore;
+  state.streak += 1;
+  updateHUD();
+  updateWishButtons();
+  evaluateMilestones(prevScore, targetScore, false);
+}
+
 function handleSuccess() {
   playCorrectSound();
-  const prevMilestone = Math.floor(state.score / 100);
+  const prevScore = state.score;
   state.score += 10;
   state.streak += 1;
-  const newMilestone = Math.floor(state.score / 100);
 
   updateHUD();
   updateWishButtons();
@@ -1223,13 +1596,8 @@ function handleSuccess() {
 
   spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 50, false);
 
-  if (newMilestone > prevMilestone) {
-    playVictoryFanfare();
-    triggerFireworks5Sec();
-    speakText(`Chúc mừng chủ nhân đã đạt ${state.score} điểm!`, 'vi-VN');
-    document.getElementById('genieSpeech').innerHTML = `<strong>🎆 KỲ TÍCH ${state.score} ĐIỂM!</strong> Pháo hoa phép thuật đang rực sáng bầu trời chúc mừng bạn!`;
-    setTimeout(() => loadNextQuestion(), 4800);
-  } else {
+  const milestoneHit = evaluateMilestones(prevScore, state.score, true);
+  if (!milestoneHit) {
     speakCurrent();
     setTimeout(() => loadNextQuestion(), 2300);
   }
